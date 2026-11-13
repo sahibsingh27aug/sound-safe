@@ -1,6 +1,9 @@
+from uuid import UUID
+
 import jwt
 from passlib.context import CryptContext
-from sqlmodel import Session, select
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.api.schemas import UserCreate
 from app.config import settings
@@ -10,22 +13,25 @@ password_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
 
 class UserService:
-    def __init__(self, session: Session):
+    def __init__(self, session: AsyncSession):
         self.session = session
 
-    def add_user(self, user: UserCreate) -> User:
+    async def add_user(self, user: UserCreate) -> User:
         db_user = User(
             email=user.email,
             password_hash=password_context.hash(user.password),
         )
         self.session.add(db_user)
-        self.session.commit()
-        self.session.refresh(db_user)
+        await self.session.commit()
+        await self.session.refresh(db_user)
 
         return db_user
 
-    def generate_token(self, email: str, password: str) -> str | None:
-        user = self.session.scalar(select(User).where(User.email == email))
+    async def get_user(self, id: UUID) -> User | None:
+        return await self.session.get(User, id)
+
+    async def generate_token(self, email: str, password: str) -> str | None:
+        user = await self.session.scalar(select(User).where(User.email == email))
 
         if user is None:
             return None

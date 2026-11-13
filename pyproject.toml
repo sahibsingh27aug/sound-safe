@@ -15,4 +15,6 @@ dependencies = [
     "whisperx>=3.8.5",
     "asyncpg>=0.31.0",
     "pyjwt>=2.12.1",
+    "alembic>=1.18.4",
+    "psycopg[binary]>=3.3.9",
 ]

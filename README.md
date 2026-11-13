@@ -1,5 +1,1 @@
-## Censor Audio
-
-- [x] Transcribe audio
-- [ ] Detect Profanity
-- [ ] Mute audio
+`GET /audio` Read all audios uploaded by the logged-in user.
